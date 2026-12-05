@@ -1,35 +1,3 @@
-# -*- coding: utf-8 -*-
-"""FMNet with three adaptive FMTM locations (2026-11-02).
-
-Usage:
-    from adaFourier import Network, FasterNet_model_convert
-    model = Network()
-    coarse, middle, final = model(focal_stack, focus_positions)
-
-The input is [B, 3, N, H, W]. Pad H/W to multiples of 32 as in the
-original data loaders. All three predictions are [B, H, W]. The initial
-H x W stage is only Conv3d + BatchNorm3d + ReLU: no FMTM and no FFT.
-
-Paper S1: feature_extraction2, H/2 x W/2 (8 Fourier-branch channels).
-Paper S2: feature_extraction3, H/4 x W/4 (16 Fourier-branch channels).
-Paper MSP: fuseModule.aff, H/4 x W/4 (16 Fourier-branch channels).
-The three modules have independent scalar alpha/beta pairs (6 scalars).
-The optional last_lamd values are per-module statistics from the most
-recent forward batch, not an evaluation-set average or a stored optimum.
-
-The original FED, MSP convolution paths, decoder and three-output order
-are retained. Definitions of Rep, SepConv and the backbone are copied
-from the project. This module is self-contained: it does not import the
-old Fourier.py, Fourierada.py, module.py or Rep.py.
-
-The low/high masks partition the spatial frequency plane exactly as
-paper Eq. (21): distance <= D and > D, D=min(H,W)/32. There is no legacy
-1/3-weight boundary ring. The existing input-conditioned lambda formula,
-detached energy ratio and default lambda interval [0.5,0.95] are retained.
-
-This changes the four-FMTM architecture. Old four-FMTM checkpoints are
-not directly compatible and do not provide measured three-FMTM results.
-"""
 import copy
 import math
 import numpy as np
